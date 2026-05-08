@@ -1,0 +1,12 @@
+class: UserRole
+table: user_role
+
+fields:
+  userId: UuidValue
+  role: String # "user" | "admin"
+  createdAt: DateTime
+
+indexes:
+  user_role_user_idx:
+    fields: userId
+    unique: true

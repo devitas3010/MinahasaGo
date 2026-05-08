@@ -1,0 +1,1 @@
+{"__className__":"RouteResult","pathIds":[],"totalDistanceKm":0.0,"reachable":false,"message":"Rute tidak tersedia"}

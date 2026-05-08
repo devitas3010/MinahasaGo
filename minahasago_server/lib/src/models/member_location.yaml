@@ -1,0 +1,15 @@
+class: MemberLocation
+table: member_location
+fields:
+  groupId: int, relation(parent=tour_group, onDelete=Cascade)
+  userId: int
+  lat: double
+  lon: double
+  accuracy: double?
+  heading: double?
+  speed: double?
+  updatedAt: DateTime
+indexes:
+  member_location_group_user_unique_idx:
+    fields: groupId, userId
+    unique: true

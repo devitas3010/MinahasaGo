@@ -1,0 +1,6 @@
+class: MyActiveGroup
+fields:
+  groupId: int
+  name: String
+  joinCode: String
+  role: GroupRole

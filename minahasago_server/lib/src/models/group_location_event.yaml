@@ -1,0 +1,11 @@
+class: GroupLocationEvent
+fields:
+  groupId: int
+  userId: int
+  displayName: String
+  lat: double
+  lon: double
+  updatedAt: DateTime
+  accuracy: double?
+  heading: double?
+  speed: double?

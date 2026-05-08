@@ -1,0 +1,34 @@
+### Master data destinasi wisata Minahasa.
+class: Destination
+table: destination
+
+fields:
+  ### Nama destinasi.
+  name: String
+
+  ### Deskripsi singkat.
+  description: String?
+
+  ### Latitude (WGS84).
+  latitude: double
+
+  ### Longitude (WGS84).
+  longitude: double
+
+  ### Kecamatan / area administratif (opsional dulu).
+  district: String?
+
+  ### Kategori (alam, budaya, kuliner, dll).
+  category: String?
+
+  ### Sumber data (mis. "excel_2026_01", "manual", dll).
+  source: String?
+
+  ### Waktu dibuat.
+  createdAt: DateTime
+
+indexes:
+  destination_location_idx:
+    fields: latitude, longitude
+
+

@@ -1,0 +1,6 @@
+class: RoutingRouteResult
+fields:
+  pathIds: List<int>
+  totalDistanceKm: double
+  reachable: bool
+  message: String?

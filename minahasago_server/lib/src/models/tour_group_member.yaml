@@ -1,0 +1,15 @@
+class: GroupMember
+table: group_member
+fields:
+  groupId: int
+  userIdentifier: String
+  role: GroupRole
+  joinedAt: DateTime
+  leftAt: DateTime?
+
+indexes:
+  group_member_group_user_unique:
+    fields: groupId, userIdentifier
+    unique: true
+  group_member_group_idx:
+    fields: groupId

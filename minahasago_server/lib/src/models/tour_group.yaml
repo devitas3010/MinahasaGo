@@ -1,0 +1,12 @@
+class: TourGroup
+table: tour_group
+fields:
+  name: String?
+  joinCode: String
+  ownerUserIdentifier: String
+  createdAt: DateTime
+
+indexes:
+  tour_group_join_code_unique:
+    fields: joinCode
+    unique: true

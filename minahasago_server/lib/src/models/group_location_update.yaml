@@ -1,0 +1,9 @@
+class: GroupLocationUpdate
+fields:
+  groupId: int
+  userIdentifier: String
+  lat: double
+  lon: double
+  heading: double?
+  speed: double?
+  updatedAt: DateTime

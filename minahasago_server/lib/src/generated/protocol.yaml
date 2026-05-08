@@ -1,0 +1,40 @@
+adminDestination:
+  - list:
+  - create:
+  - update:
+  - delete:
+  - addDestination:
+  - updateDestination:
+  - deleteDestination:
+authPing:
+  - isSignedIn:
+destination:
+  - importDestinationsFromExcel:
+  - buildKnnGraph:
+  - getAllDestinations:
+  - seedDestinationsDefault:
+dev:
+  - importDestinations:
+emailIdp:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+role:
+  - ensureUserRole:
+  - isAdmin:
+routing:
+  - getRoute:
+  - getDestinationsByIds:
+group:
+  - createGroup:
+  - joinGroup:
+  - leaveGroup:
+  - getMyActiveGroup:
+  - updateMyLocation:
+  - subscribeLocations:
+greeting:
+  - hello:

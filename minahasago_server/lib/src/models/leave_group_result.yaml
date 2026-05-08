@@ -1,0 +1,5 @@
+class: LeaveGroupResult
+fields:
+  ok: bool
+  code: String?
+  message: String?

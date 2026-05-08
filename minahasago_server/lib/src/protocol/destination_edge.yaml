@@ -1,0 +1,15 @@
+class: DestinationEdge
+table: destination_edge
+
+fields:
+  fromId: int
+  toId: int
+  distanceKm: double
+
+indexes:
+  destination_edge_unique_from_to:
+    fields: fromId, toId
+    unique: true
+
+  destination_edge_from_idx:
+    fields: fromId

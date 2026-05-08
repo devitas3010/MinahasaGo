@@ -1,0 +1,4 @@
+enum: GroupRole
+values:
+  - owner
+  - member
