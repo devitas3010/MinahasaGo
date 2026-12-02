@@ -33,9 +33,10 @@ webServer:
 # This is the database setup for your server.
 database:
   host: localhost
-  port: 8090
-  name: minahasago
-  user: postgres
+  port: 5432
+  name: minahasago_db
+  user: admin
+
   #requireSsl: true # defaults to false
   #isUnixSocket: true # defaults to false
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit

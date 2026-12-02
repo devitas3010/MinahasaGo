@@ -15,17 +15,12 @@ import '../endpoints/admin_destination_endpoint.dart' as _i2;
 import '../endpoints/auth_ping_endpoint.dart' as _i3;
 import '../endpoints/destination_endpoint.dart' as _i4;
 import '../endpoints/dev_endpoint.dart' as _i5;
-import '../endpoints/email_idp_endpoint.dart' as _i6;
+import '../endpoints/firebase_test_endpoint.dart' as _i6;
 import '../endpoints/role_endpoint.dart' as _i7;
 import '../endpoints/routing_endpoint.dart' as _i8;
 import '../features/group/endpoints/group_endpoint.dart' as _i9;
 import '../greetings/greeting_endpoint.dart' as _i10;
 import 'package:minahasago_server/src/generated/destination.dart' as _i11;
-import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i12;
-import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
-    as _i13;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
-    as _i14;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -55,10 +50,10 @@ class Endpoints extends _i1.EndpointDispatch {
           'dev',
           null,
         ),
-      'emailIdp': _i6.EmailIdpEndpoint()
+      'firebaseTest': _i6.FirebaseTestEndpoint()
         ..initialize(
           server,
-          'emailIdp',
+          'firebaseTest',
           null,
         ),
       'role': _i7.RoleEndpoint()
@@ -341,20 +336,15 @@ class Endpoints extends _i1.EndpointDispatch {
         ),
       },
     );
-    connectors['emailIdp'] = _i1.EndpointConnector(
-      name: 'emailIdp',
-      endpoint: endpoints['emailIdp']!,
+    connectors['firebaseTest'] = _i1.EndpointConnector(
+      name: 'firebaseTest',
+      endpoint: endpoints['firebaseTest']!,
       methodConnectors: {
-        'login': _i1.MethodConnector(
-          name: 'login',
+        'verifyFirebaseToken': _i1.MethodConnector(
+          name: 'verifyFirebaseToken',
           params: {
-            'email': _i1.ParameterDescription(
-              name: 'email',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-            'password': _i1.ParameterDescription(
-              name: 'password',
+            'firebaseToken': _i1.ParameterDescription(
+              name: 'firebaseToken',
               type: _i1.getType<String>(),
               nullable: false,
             ),
@@ -363,149 +353,10 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint).login(
-                session,
-                email: params['email'],
-                password: params['password'],
-              ),
-        ),
-        'startRegistration': _i1.MethodConnector(
-          name: 'startRegistration',
-          params: {
-            'email': _i1.ParameterDescription(
-              name: 'email',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .startRegistration(
+              ) async => (endpoints['firebaseTest'] as _i6.FirebaseTestEndpoint)
+                  .verifyFirebaseToken(
                     session,
-                    email: params['email'],
-                  ),
-        ),
-        'verifyRegistrationCode': _i1.MethodConnector(
-          name: 'verifyRegistrationCode',
-          params: {
-            'accountRequestId': _i1.ParameterDescription(
-              name: 'accountRequestId',
-              type: _i1.getType<_i1.UuidValue>(),
-              nullable: false,
-            ),
-            'verificationCode': _i1.ParameterDescription(
-              name: 'verificationCode',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .verifyRegistrationCode(
-                    session,
-                    accountRequestId: params['accountRequestId'],
-                    verificationCode: params['verificationCode'],
-                  ),
-        ),
-        'finishRegistration': _i1.MethodConnector(
-          name: 'finishRegistration',
-          params: {
-            'registrationToken': _i1.ParameterDescription(
-              name: 'registrationToken',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-            'password': _i1.ParameterDescription(
-              name: 'password',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .finishRegistration(
-                    session,
-                    registrationToken: params['registrationToken'],
-                    password: params['password'],
-                  ),
-        ),
-        'startPasswordReset': _i1.MethodConnector(
-          name: 'startPasswordReset',
-          params: {
-            'email': _i1.ParameterDescription(
-              name: 'email',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .startPasswordReset(
-                    session,
-                    email: params['email'],
-                  ),
-        ),
-        'verifyPasswordResetCode': _i1.MethodConnector(
-          name: 'verifyPasswordResetCode',
-          params: {
-            'passwordResetRequestId': _i1.ParameterDescription(
-              name: 'passwordResetRequestId',
-              type: _i1.getType<_i1.UuidValue>(),
-              nullable: false,
-            ),
-            'verificationCode': _i1.ParameterDescription(
-              name: 'verificationCode',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .verifyPasswordResetCode(
-                    session,
-                    passwordResetRequestId: params['passwordResetRequestId'],
-                    verificationCode: params['verificationCode'],
-                  ),
-        ),
-        'finishPasswordReset': _i1.MethodConnector(
-          name: 'finishPasswordReset',
-          params: {
-            'finishPasswordResetToken': _i1.ParameterDescription(
-              name: 'finishPasswordResetToken',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-            'newPassword': _i1.ParameterDescription(
-              name: 'newPassword',
-              type: _i1.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _i1.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _i6.EmailIdpEndpoint)
-                  .finishPasswordReset(
-                    session,
-                    finishPasswordResetToken:
-                        params['finishPasswordResetToken'],
-                    newPassword: params['newPassword'],
+                    params['firebaseToken'],
                   ),
         ),
       },
@@ -744,10 +595,5 @@ class Endpoints extends _i1.EndpointDispatch {
         ),
       },
     );
-    modules['serverpod_auth'] = _i12.Endpoints()..initializeEndpoints(server);
-    modules['serverpod_auth_idp'] = _i13.Endpoints()
-      ..initializeEndpoints(server);
-    modules['serverpod_auth_core'] = _i14.Endpoints()
-      ..initializeEndpoints(server);
   }
 }

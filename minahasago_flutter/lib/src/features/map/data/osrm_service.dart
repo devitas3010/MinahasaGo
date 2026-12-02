@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 class OsrmService {
   // Android emulator: akses host Windows memakai 10.0.2.2
   // Jika kamu run di device fisik, ganti ke IP laptop kamu.
-  static const String _baseUrl = 'http://10.0.2.2:5000';
+  static const String _baseUrl = 'https://api.minahasago.id/osrm';
 
   Future<List<LatLng>> route({
     required LatLng from,
@@ -32,9 +32,8 @@ class OsrmService {
       final routes = data['routes'] as List<dynamic>;
       if (routes.isEmpty) return [];
 
-      final geometry =
-          (routes.first as Map<String, dynamic>)['geometry']
-              as Map<String, dynamic>;
+      final geometry = (routes.first as Map<String, dynamic>)['geometry']
+          as Map<String, dynamic>;
 
       final coords = geometry['coordinates'] as List<dynamic>;
 

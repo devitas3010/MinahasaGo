@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/app_client.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthDebugScreen extends StatefulWidget {
   const AuthDebugScreen({super.key});
@@ -10,38 +11,33 @@ class AuthDebugScreen extends StatefulWidget {
 
 class _AuthDebugScreenState extends State<AuthDebugScreen> {
   String _status = 'Idle';
-
   Future<void> _checkSession() async {
-    setState(() => _status = 'Checking session...');
+    final user = FirebaseAuth.instance.currentUser;
 
-    try {
-      // Endpoint requireLogin tapi aman (read-only)
-      final g = await AppClient.client.group.getMyActiveGroup();
-
+    if (user == null) {
       setState(() {
-        _status =
-            '''
-LOGGED IN ✅
-activeGroup: ${g?.groupId ?? '-'}
-joinCode   : ${g?.joinCode ?? '-'}
-name       : ${g?.name ?? '-'}
-''';
-      });
-    } catch (e) {
-      setState(() {
-        _status =
-            '''
+        _status = '''
 NOT LOGGED IN ❌
-$e
 ''';
       });
+      return;
     }
+    setState(() {
+      _status = '''
+LOGGED IN ✅
+
+UUID  : ${user.uid}
+Email : ${user.email}
+Name  : ${user.displayName ?? '_'}
+Verified : $user.emailVerified}
+''';
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Auth Debug')),
+      appBar: AppBar(title: const Text('Firebase Auth Debug')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

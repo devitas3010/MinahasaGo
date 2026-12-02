@@ -8,8 +8,13 @@ environment:
 
 dependencies:
   serverpod: 3.2.2
-  serverpod_auth_server: 3.2.2
-  serverpod_auth_idp_server: 3.2.2
+  # serverpod_auth_server: 3.2.2
+  # serverpod_auth_idp_server: 3.2.2
+  jose: ^0.3.5+2
+  http: ^1.6.0
+  crypto: ^3.0.7
+
+
 
   excel: ^4.0.2
   collection: ^1.18.0

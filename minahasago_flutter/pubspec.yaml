@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.android.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -30,25 +30,52 @@ dependencies:
   # Serverpod client + auth email
   serverpod_client: 3.2.2
   serverpod_flutter: 3.2.2
-  serverpod_auth_email_flutter: 3.2.2
-  serverpod_auth_shared_flutter: 3.2.2
+  # serverpod_auth_email_flutter: 3.2.2
+  # serverpod_auth_shared_flutter: 3.2.2
+ 
+
+  
 
   # Map & location
   flutter_map: ^7.0.0
   latlong2: ^0.9.1
   http: ^1.2.2
   geolocator: ^13.0.2
+  firebase_core: ^4.11.0
+  firebase_auth: ^6.5.4
+
+  
+ 
 
   # ✅ marker clustering (PAKAI SATU SAJA)
   flutter_map_marker_cluster: ^1.4.0
 
   # Storage authKey
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^10.0.0
 
 dev_dependencies:
+ 
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/logo.png"
+  windows:
+    generate: true
+    image_path: "assets/logo.png"
+    icon_size: 48
+  macos:
+    generate: true
+    image_path: "assets/logo.png"
+  
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -62,8 +89,8 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
+  assets:
+    - assets/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
@@ -71,8 +98,7 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/assets-and-images/#from-packages
-  assets:
-    - assets/config.json
+ 
 
 dependency_overrides:
   flutter_secure_storage: ^10.0.0

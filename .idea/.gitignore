@@ -1,0 +1,39 @@
+
+# Default ignored files
+/shelf/
+/workspace.xml
+
+# IDE
+.idea/
+.vscode/
+
+# Backup
+/minahasago_flutter - backup/
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Temporary files
+~$*
+*.tmp
+*.bak
+
+# Flutter and Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Generated files
+**/Generated.xcconfig
+**/ephemeral/
+
+# Operating system
+.DS_Store
+Thumbs.db

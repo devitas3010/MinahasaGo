@@ -1,55 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:serverpod_auth_email_flutter/serverpod_auth_email_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:minahasago_flutter/src/core/app_client.dart';
 
-/// SignIn / SignUp screen untuk MinahasaGo (Email auth via Serverpod).
-///
-/// Catatan:
-/// - Pakai EmailAuthController (serverpod_auth_email_flutter)
-/// - Setelah sukses sign in / validate account -> panggil onSignedIn()
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
     super.key,
     required this.onSignedIn,
   });
 
-  final VoidCallback onSignedIn;
+  final Future<void> Function() onSignedIn;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-enum _AuthMode { signIn, signUp, verify }
+enum _AuthMode { signIn, signUp }
 
 class _SignInScreenState extends State<SignInScreen> {
-  late final EmailAuthController _auth;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
-  final _codeCtrl = TextEditingController();
-
-  String? _pendingEmail;
-  String? _pendingPassword;
 
   final _formKey = GlobalKey<FormState>();
 
   _AuthMode _mode = _AuthMode.signIn;
+
   bool _busy = false;
   bool _obscure = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _auth = EmailAuthController(AppClient.client.modules.auth as dynamic);
-  }
 
   @override
   void dispose() {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _nameCtrl.dispose();
-    _codeCtrl.dispose();
     super.dispose();
   }
 
@@ -64,105 +49,86 @@ class _SignInScreenState extends State<SignInScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _busy = true);
+
     try {
-      final email = _emailCtrl.text.trim().toLowerCase();
-      final user = await _auth.signIn(
-        email,
-        _passwordCtrl.text,
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: _emailCtrl.text.trim(),
+        password: _passwordCtrl.text.trim(),
       );
 
-      if (!mounted) return;
+      final user = credential.user;
 
       if (user == null) {
-        _toast('Login gagal. Periksa email/password.');
+        _toast('Sign in failed.');
         return;
       }
 
-      widget.onSignedIn();
+      await user.reload();
+
+      if (!user.emailVerified) {
+        _toast('Email not verified. Please verify your email.');
+        await user.sendEmailVerification();
+        return;
+      }
+
+      // Pastikan Firebase mempunyai ID Token terbaru.
+      final token = await user.getIdToken(true);
+
+      if (token == null) {
+        _toast('Firebase ID Token tidak tersedia.');
+        return;
+      }
+
+      // ==========================================
+      // PANGGIL SERVERPOD DI SINI
+      // ==========================================
+      final result =
+          await AppClient.client.firebaseTest.verifyFirebaseToken(token);
+
+      print('HASIL SERVERPOD: $result');
+
+      // Kalau Firebase + Serverpod berhasil
+      await widget.onSignedIn();
+    } on FirebaseAuthException catch (e) {
+      _toast(e.message ?? 'Sign in error');
     } catch (e) {
-      _toast('Login error: $e');
+      _toast('Server authentication error: $e');
+      print('SERVERPOD ERROR: $e');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
   Future<void> _doSignUp() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _busy = true);
     try {
-      _pendingEmail = _emailCtrl.text.trim(); // ✅ tambah
-      _pendingPassword = _passwordCtrl.text; // ✅ tambah
-
-      final ok = await _auth.createAccountRequest(
-        _nameCtrl.text.trim(),
-        _pendingEmail!, // ✅ pakai
-        _pendingPassword!, // ✅ pakai
+      final credential = await _auth.createUserWithEmailAndPassword(
+          email: _emailCtrl.text.trim(), password: _passwordCtrl.text.trim());
+      await credential.user!.updateDisplayName(_nameCtrl.text.trim());
+      await credential.user!.sendEmailVerification();
+      await _auth.signOut();
+      _toast('Sign up successful. Please verify your email before signing in.');
+      setState(
+        () {
+          _mode = _AuthMode.signIn;
+        },
       );
-
-      if (!mounted) return;
-
-      if (!ok) {
-        _toast('Gagal membuat akun. Coba email lain / cek koneksi.');
-        return;
-      }
-
-      setState(() => _mode = _AuthMode.verify);
-      _toast('Kode verifikasi sudah dikirim. Cek MailHog.');
-    } catch (e) {
-      _toast('Sign up error: $e');
+    } on FirebaseAuthException catch (e) {
+      _toast(e.message ?? 'Sign up error');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
-  Future<void> _doVerify() async {
-    final code = _codeCtrl.text.trim();
-    if (code.isEmpty) {
-      _toast('Masukkan verification code.');
-      return;
-    }
-
-    setState(() => _busy = true);
-    try {
-      final email = _emailCtrl.text.trim().toLowerCase();
-      final password = _passwordCtrl.text;
-
-      // 1) Coba validate OTP
-      final validatedUser = await _auth.validateAccount(email, code);
-
-      if (!mounted) return;
-
-      // 2) Setelah validate (baik sukses atau null), coba signIn untuk memastikan session terbentuk
-      final signedInUser = await _auth.signIn(email, password);
-
-      if (!mounted) return;
-
-      if (signedInUser != null) {
-        widget.onSignedIn();
-        return;
-      }
-
-      // 3) Jika signIn gagal, barulah tampilkan error OTP
-      if (validatedUser == null) {
-        _toast('Kode salah / expired. Coba lagi.');
-        return;
-      }
-
-      _toast('Akun terverifikasi, tapi login gagal. Coba Sign In.');
-      setState(() => _mode = _AuthMode.signIn);
-    } catch (e) {
-      _toast('Verify error: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  void _switchMode(_AuthMode m) {
+  void _switchMode(_AuthMode mode) {
     if (_busy) return;
     setState(() {
-      _mode = m;
-      _codeCtrl.clear();
+      _mode = mode;
     });
   }
 
@@ -170,7 +136,6 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final isSignIn = _mode == _AuthMode.signIn;
     final isSignUp = _mode == _AuthMode.signUp;
-    final isVerify = _mode == _AuthMode.verify;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3ECFF),
@@ -206,11 +171,9 @@ class _SignInScreenState extends State<SignInScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            isVerify
-                                ? 'Verify account'
-                                : (isSignIn
-                                    ? 'Sign in with email'
-                                    : 'Sign up with email'),
+                            isSignIn
+                                ? 'sign in with email'
+                                : 'sign up with email',
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
@@ -220,7 +183,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           if (isSignUp) ...[
                             TextFormField(
                               controller: _nameCtrl,
-                              enabled: !isVerify && !_busy, // ⬅️ DI SINI
+                              enabled: !_busy, // ⬅️ DI SINI
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
                                 labelText: 'Name',
@@ -238,9 +201,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           ],
                           TextFormField(
                             controller: _emailCtrl,
-                            enabled: !isVerify && !_busy,
+                            enabled: !_busy,
                             keyboardType: TextInputType.emailAddress,
-                            textInputAction: isVerify
+                            textInputAction: !_busy
                                 ? TextInputAction.next
                                 : TextInputAction.next,
                             decoration: const InputDecoration(
@@ -249,74 +212,57 @@ class _SignInScreenState extends State<SignInScreen> {
                               border: OutlineInputBorder(),
                             ),
                             validator: (v) {
-                              final s = (v ?? '').trim();
-                              if (s.isEmpty) return 'Email wajib diisi';
-                              if (!s.contains('@')) return 'Email tidak valid';
+                              if ((v ?? '').trim().isEmpty) {
+                                return 'Email wajib diisi';
+                              }
+                              if (!v!.contains('@')) {
+                                return 'Email tidak valid';
+                              }
                               return null;
                             },
                           ),
                           const SizedBox(height: 12),
-                          if (!isVerify) ...[
-                            TextFormField(
-                              controller: _passwordCtrl,
-                              obscureText: _obscure,
-                              textInputAction: TextInputAction.done,
-                              decoration: InputDecoration(
-                                labelText: 'Password',
-                                prefixIcon: const Icon(Icons.lock_outline),
-                                border: const OutlineInputBorder(),
-                                suffixIcon: IconButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () =>
-                                          setState(() => _obscure = !_obscure),
-                                  icon: Icon(
-                                    _obscure
-                                        ? Icons.visibility
-                                        : Icons.visibility_off,
-                                  ),
+                          TextFormField(
+                            controller: _passwordCtrl,
+                            obscureText: _obscure,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: IconButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () =>
+                                        setState(() => _obscure = !_obscure),
+                                icon: Icon(
+                                  _obscure
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
                                 ),
                               ),
-                              validator: (v) {
-                                final s = (v ?? '');
-                                if (s.isEmpty) return 'Password wajib diisi';
-                                if (s.length < 8) return 'Minimal 8 karakter';
-                                return null;
-                              },
                             ),
-                            const SizedBox(height: 10),
-                          ],
-                          if (isVerify) ...[
-                            TextFormField(
-                              controller: _codeCtrl,
-                              keyboardType: TextInputType.text,
-                              textCapitalization: TextCapitalization.none,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              textInputAction: TextInputAction.done,
-                              decoration: const InputDecoration(
-                                labelText: 'Verification code',
-                                prefixIcon: Icon(Icons.verified_outlined),
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                          ],
+                            validator: (v) {
+                              if ((v ?? '').isEmpty) {
+                                return 'Password wajib diisi';
+                              }
+                              if (v!.length < 8) {
+                                return 'Pasword minimal 8 karakter';
+                              }
+                              return null;
+                            },
+                          ),
                           const SizedBox(height: 8),
                           FilledButton(
                             onPressed: _busy
                                 ? null
-                                : () {
+                                : () async {
                                     // Jangan return Future ke callback yang bertipe void.
-                                    if (isSignIn) {
-                                      _doSignIn();
-                                      return;
-                                    }
                                     if (isSignUp) {
-                                      _doSignUp();
-                                      return;
+                                      await _doSignUp();
+                                    } else {
+                                      await _doSignIn();
                                     }
-                                    _doVerify();
                                   },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -328,35 +274,31 @@ class _SignInScreenState extends State<SignInScreen> {
                                           strokeWidth: 2),
                                     )
                                   : Text(
-                                      isVerify
-                                          ? 'Verify'
-                                          : (isSignIn ? 'Sign in' : 'Sign up'),
+                                      isSignIn ? 'Sign In' : 'Sign Up',
                                     ),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          if (!isVerify)
-                            TextButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _switchMode(
-                                        isSignIn
-                                            ? _AuthMode.signUp
-                                            : _AuthMode.signIn,
-                                      ),
-                              child: Text(
-                                isSignIn
-                                    ? "Don't have an account? Sign up"
-                                    : "Already have an account? Sign in",
-                              ),
+                          TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _switchMode(
+                                      isSignIn
+                                          ? _AuthMode.signUp
+                                          : _AuthMode.signIn,
+                                    ),
+                            child: Text(
+                              isSignIn
+                                  ? "Don't have an account? Sign up"
+                                  : "Already have an account? Sign in",
                             ),
-                          if (isVerify)
-                            TextButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _switchMode(_AuthMode.signIn),
-                              child: const Text('Back to sign in'),
-                            ),
+                          ),
+                          TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _switchMode(_AuthMode.signIn),
+                            child: const Text('Back to sign in'),
+                          ),
                         ],
                       ),
                     ),

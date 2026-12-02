@@ -1,20 +1,22 @@
 import 'package:minahasago_client/minahasago_client.dart';
-import 'package:serverpod_auth_shared_flutter/serverpod_auth_shared_flutter.dart';
+import 'package:serverpod_flutter/serverpod_flutter.dart';
+import 'firebase_auth_provider.dart';
 
 class AppClient {
   static late Client client;
-  static late SessionManager sessionManager;
+
+  static final FirebaseAuthProvider authProvider = FirebaseAuthProvider();
 
   static Future<void> init(String host) async {
+    final normalizedHost =
+        host.endsWith('/') ? host.substring(0, host.length - 1) : host;
+
     client = Client(
-      host,
-      // ignore: deprecated_member_use
-      authenticationKeyManager: FlutterAuthenticationKeyManager(),
+      normalizedHost,
     );
 
-    sessionManager = SessionManager(caller: client.modules.auth);
+    client.authKeyProvider = FirebaseAuthProvider();
 
-    // ✅ WAJIB: ini yang load authKey dari storage dan bikin auto-login bekerja
-    await sessionManager.initialize();
+    client.connectivityMonitor = FlutterConnectivityMonitor();
   }
 }

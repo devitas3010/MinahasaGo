@@ -15,14 +15,8 @@ destination:
   - seedDestinationsDefault:
 dev:
   - importDestinations:
-emailIdp:
-  - login:
-  - startRegistration:
-  - verifyRegistrationCode:
-  - finishRegistration:
-  - startPasswordReset:
-  - verifyPasswordResetCode:
-  - finishPasswordReset:
+firebaseTest:
+  - verifyFirebaseToken:
 role:
   - ensureUserRole:
   - isAdmin:

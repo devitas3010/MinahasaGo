@@ -9,6 +9,7 @@ import 'package:minahasago_flutter/src/features/group/screens/group_lobby_screen
 import 'package:minahasago_flutter/screens/app_gate.dart';
 import 'package:minahasago_client/minahasago_client.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../data/osrm_service.dart';
 
@@ -607,27 +608,36 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _logout() async {
     if (_loggingOut) return;
     setState(() => _loggingOut = true);
-
     try {
+      //hentikan timer kirim lokasi
       _sendLocationTimer?.cancel();
-      _groupRtc.dispose();
+      _sendLocationTimer = null;
 
-      // ✅ NON-IDP logout (serverpod_auth module)
-      await AppClient.client.modules.auth.status.signOutDevice();
+      //hentikan realtime group
+      await _groupRtc.stop();
+
+      //Logout menggunakan Firebase Auth
+      await FirebaseAuth.instance.signOut();
 
       if (!mounted) return;
 
-      // ✅ Reset navigation back to AppGate (deterministik)
+      //kembali ke AppGate dan hapus seluruh navigati story
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AppGate()),
+        MaterialPageRoute(
+          builder: (_) => const AppGate(),
+        ),
         (_) => false,
       );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _loggingOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Logout Firebase gagal:${e.message ?? e.code}')));
     } catch (e) {
       if (!mounted) return;
       setState(() => _loggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Logout gagal: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Logout gagal:$e')));
     }
   }
 

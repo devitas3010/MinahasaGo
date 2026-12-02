@@ -15,16 +15,14 @@ import 'package:serverpod_test/serverpod_test.dart' as _i1;
 import 'package:serverpod/serverpod.dart' as _i2;
 import 'dart:async' as _i3;
 import 'package:minahasago_server/src/generated/destination.dart' as _i4;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
-    as _i5;
-import 'package:minahasago_server/src/generated/route_result.dart' as _i6;
-import 'package:minahasago_server/src/generated/tour_group.dart' as _i7;
-import 'package:minahasago_server/src/generated/leave_group_result.dart' as _i8;
-import 'package:minahasago_server/src/generated/my_active_group.dart' as _i9;
+import 'package:minahasago_server/src/generated/route_result.dart' as _i5;
+import 'package:minahasago_server/src/generated/tour_group.dart' as _i6;
+import 'package:minahasago_server/src/generated/leave_group_result.dart' as _i7;
+import 'package:minahasago_server/src/generated/my_active_group.dart' as _i8;
 import 'package:minahasago_server/src/generated/group_location_update.dart'
-    as _i10;
+    as _i9;
 import 'package:minahasago_server/src/generated/greetings/greeting.dart'
-    as _i11;
+    as _i10;
 import 'package:minahasago_server/src/generated/protocol.dart';
 import 'package:minahasago_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -140,7 +138,7 @@ class TestEndpoints {
 
   late final _DevEndpoint dev;
 
-  late final _EmailIdpEndpoint emailIdp;
+  late final _FirebaseTestEndpoint firebaseTest;
 
   late final _RoleEndpoint role;
 
@@ -174,7 +172,7 @@ class _InternalTestEndpoints extends TestEndpoints
       endpoints,
       serializationManager,
     );
-    emailIdp = _EmailIdpEndpoint(
+    firebaseTest = _FirebaseTestEndpoint(
       endpoints,
       serializationManager,
     );
@@ -642,8 +640,8 @@ class _DevEndpoint {
   }
 }
 
-class _EmailIdpEndpoint {
-  _EmailIdpEndpoint(
+class _FirebaseTestEndpoint {
+  _FirebaseTestEndpoint(
     this._endpointDispatch,
     this._serializationManager,
   );
@@ -652,92 +650,22 @@ class _EmailIdpEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i5.AuthSuccess> login(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required String email,
-    required String password,
-  }) async {
+  _i3.Future<String> verifyFirebaseToken(
+    _i1.TestSessionBuilder sessionBuilder,
+    String firebaseToken,
+  ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'login',
+            endpoint: 'firebaseTest',
+            method: 'verifyFirebaseToken',
           );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'login',
-          parameters: _i1.testObjectToJson({
-            'email': email,
-            'password': password,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<_i5.AuthSuccess>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<_i2.UuidValue> startRegistration(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required String email,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'startRegistration',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'startRegistration',
-          parameters: _i1.testObjectToJson({'email': email}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<_i2.UuidValue>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<String> verifyRegistrationCode(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required _i2.UuidValue accountRequestId,
-    required String verificationCode,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'verifyRegistrationCode',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'verifyRegistrationCode',
-          parameters: _i1.testObjectToJson({
-            'accountRequestId': accountRequestId,
-            'verificationCode': verificationCode,
-          }),
+          endpointPath: 'firebaseTest',
+          methodName: 'verifyFirebaseToken',
+          parameters: _i1.testObjectToJson({'firebaseToken': firebaseToken}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -746,142 +674,6 @@ class _EmailIdpEndpoint {
                   _localCallContext.arguments,
                 )
                 as _i3.Future<String>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<_i5.AuthSuccess> finishRegistration(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required String registrationToken,
-    required String password,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'finishRegistration',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'finishRegistration',
-          parameters: _i1.testObjectToJson({
-            'registrationToken': registrationToken,
-            'password': password,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<_i5.AuthSuccess>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<_i2.UuidValue> startPasswordReset(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required String email,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'startPasswordReset',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'startPasswordReset',
-          parameters: _i1.testObjectToJson({'email': email}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<_i2.UuidValue>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<String> verifyPasswordResetCode(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required _i2.UuidValue passwordResetRequestId,
-    required String verificationCode,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'verifyPasswordResetCode',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'verifyPasswordResetCode',
-          parameters: _i1.testObjectToJson({
-            'passwordResetRequestId': passwordResetRequestId,
-            'verificationCode': verificationCode,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<String>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _i3.Future<void> finishPasswordReset(
-    _i1.TestSessionBuilder sessionBuilder, {
-    required String finishPasswordResetToken,
-    required String newPassword,
-  }) async {
-    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'emailIdp',
-            method: 'finishPasswordReset',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'emailIdp',
-          methodName: 'finishPasswordReset',
-          parameters: _i1.testObjectToJson({
-            'finishPasswordResetToken': finishPasswordResetToken,
-            'newPassword': newPassword,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -967,7 +759,7 @@ class _RoutingEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i6.RouteResult> getRoute(
+  _i3.Future<_i5.RouteResult> getRoute(
     _i1.TestSessionBuilder sessionBuilder,
     int startId,
     int endId,
@@ -994,7 +786,7 @@ class _RoutingEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.RouteResult>);
+                as _i3.Future<_i5.RouteResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1044,7 +836,7 @@ class _GroupEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i7.TourGroup> createGroup(
+  _i3.Future<_i6.TourGroup> createGroup(
     _i1.TestSessionBuilder sessionBuilder, {
     required String name,
   }) async {
@@ -1067,7 +859,7 @@ class _GroupEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i7.TourGroup>);
+                as _i3.Future<_i6.TourGroup>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1075,7 +867,7 @@ class _GroupEndpoint {
     });
   }
 
-  _i3.Future<_i7.TourGroup> joinGroup(
+  _i3.Future<_i6.TourGroup> joinGroup(
     _i1.TestSessionBuilder sessionBuilder, {
     required String joinCode,
   }) async {
@@ -1098,7 +890,7 @@ class _GroupEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i7.TourGroup>);
+                as _i3.Future<_i6.TourGroup>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1106,7 +898,7 @@ class _GroupEndpoint {
     });
   }
 
-  _i3.Future<_i8.LeaveGroupResult> leaveGroup(
+  _i3.Future<_i7.LeaveGroupResult> leaveGroup(
     _i1.TestSessionBuilder sessionBuilder, {
     required int groupId,
   }) async {
@@ -1129,7 +921,7 @@ class _GroupEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i8.LeaveGroupResult>);
+                as _i3.Future<_i7.LeaveGroupResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1137,7 +929,7 @@ class _GroupEndpoint {
     });
   }
 
-  _i3.Future<_i9.MyActiveGroup?> getMyActiveGroup(
+  _i3.Future<_i8.MyActiveGroup?> getMyActiveGroup(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1159,7 +951,7 @@ class _GroupEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i9.MyActiveGroup?>);
+                as _i3.Future<_i8.MyActiveGroup?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1208,12 +1000,12 @@ class _GroupEndpoint {
     });
   }
 
-  _i3.Stream<_i10.GroupLocationUpdate> subscribeLocations(
+  _i3.Stream<_i9.GroupLocationUpdate> subscribeLocations(
     _i1.TestSessionBuilder sessionBuilder, {
     required int groupId,
   }) {
     var _localTestStreamManager =
-        _i1.TestStreamManager<_i10.GroupLocationUpdate>();
+        _i1.TestStreamManager<_i9.GroupLocationUpdate>();
     _i1.callStreamFunctionAndHandleExceptions(
       () async {
         var _localUniqueSession =
@@ -1252,7 +1044,7 @@ class _GreetingEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i11.Greeting> hello(
+  _i3.Future<_i10.Greeting> hello(
     _i1.TestSessionBuilder sessionBuilder,
     String name,
   ) async {
@@ -1275,7 +1067,7 @@ class _GreetingEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i11.Greeting>);
+                as _i3.Future<_i10.Greeting>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

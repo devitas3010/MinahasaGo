@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../src/core/app_client.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class GreetingsScreen extends StatefulWidget {
   final Future<void> Function()? onSignOut;
@@ -10,25 +10,58 @@ class GreetingsScreen extends StatefulWidget {
 }
 
 class _GreetingsScreenState extends State<GreetingsScreen> {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   String? _resultMessage;
   String? _errorMessage;
 
-  final _textEditingController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _codeController = TextEditingController();
 
-  void _callHello() async {
+  bool _waitingVerification = false;
+
+  Future<void> callSignup() async {
     try {
-      // POSISIONAL (tanpa name:)
-      final result = await AppClient.client.greeting.hello(
-        _textEditingController.text,
+      final ok = await _auth.createUserWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
       );
+      await _auth.currentUser!.sendEmailVerification();
 
       setState(() {
         _errorMessage = null;
-        _resultMessage = result.message;
+        _resultMessage =
+            'Akun berhasil dibuat. Silahkan cek email untuk verifikasi';
+        _waitingVerification = true;
       });
+    } on FirebaseAuthException catch (e) {
+      setState(() {
+        _errorMessage = e.message;
+        _resultMessage = null;
+      });
+    }
+  }
+
+  Future<void> verifyAccount() async {
+    try {
+      await _auth.currentUser?.reload();
+      final user = _auth.currentUser;
+      if (user != null && user.emailVerified) {
+        setState(() {
+          _resultMessage = 'Email berhasil diverifikasi';
+          _errorMessage = null;
+        });
+      } else {
+        setState(() {
+          _errorMessage = 'Email belum diverifikasi';
+          _resultMessage = null;
+        });
+      }
     } catch (e) {
       setState(() {
-        _errorMessage = '$e';
+        _errorMessage = e.toString();
         _resultMessage = null;
       });
     }
@@ -36,7 +69,9 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
 
   @override
   void dispose() {
-    _textEditingController.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -55,14 +90,38 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
           ],
           const SizedBox(height: 32),
           TextField(
-            controller: _textEditingController,
-            decoration: const InputDecoration(hintText: 'Enter your name'),
+            controller: _nameController,
+            decoration: const InputDecoration(hintText: 'Name'),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _emailController,
+            decoration: const InputDecoration(hintText: 'Email'),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            decoration: const InputDecoration(hintText: 'Password'),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: _callHello,
-            child: const Text('Send to Server'),
+            onPressed: callSignup,
+            child: const Text('Sign up'),
           ),
+          if (_waitingVerification) ...[
+            const SizedBox(height: 16),
+            Text(
+              'silahkan buka Gmail lalu klik link verifikasi',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: verifyAccount,
+              child: const Text('Saya sudah verifikasi'),
+            ),
+          ],
           const SizedBox(height: 16),
           _ResultDisplay(
             resultMessage: _resultMessage,
